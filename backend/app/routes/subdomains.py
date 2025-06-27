@@ -18,16 +18,26 @@ from app.models.scans import add_scan, add_subdomain_count, add_exposed_port_cou
 from app.services.chat_handler import query_text_document
 bp = Blueprint('subdomains', __name__)
 
-KALI_IP = "44.207.6.16"
-KALI_USERNAME = "kali"
+KALI_IP = os.environ.get("KALI_IP", "44.207.6.16")
+KALI_USERNAME = os.environ.get("KALI_USERNAME", "kali")
+KALI_PEM_CONTENT = os.environ.get("KALI_PEM_KEY")
+KALI_KEY_PATH = "/tmp/kali.pem"
+
+# KALI_IP = "44.207.6.16"
+# KALI_USERNAME = "kali"
 # KALI_KEY_PATH = "D:/Sem 7/FYP-1/kali.pem"
-KALI_KEY_PATH = "/Users/hassanmuzaffar/Downloads/kali.pem"
-WORDLIST_PATH = "/usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt"
+# KALI_KEY_PATH = "/Users/hassanmuzaffar/Downloads/kali.pem"
+# WORDLIST_PATH = "/usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt"
 NVD_API_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch={}"
-LOGO_PATH = os.path.join(os.path.dirname(__file__), "logo.png")
-GEMINI_API_KEY = "AIzaSyAX9bRZaWmywRuUKSiFVSDKEYwj6sZ3Ajo"
+# LOGO_PATH = os.path.join(os.path.dirname(__file__), "logo.png")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 genai.configure(api_key=GEMINI_API_KEY)
-PROJECT_DOCUMENT_PATH = os.path.join(os.path.dirname(__file__), "Learn.txt")  
+# PROJECT_DOCUMENT_PATH = os.path.join(os.path.dirname(__file__), "Learn.txt")  
+# with open(PROJECT_DOCUMENT_PATH, "r", encoding="utf-8") as file:
+#     project_context = file.read()
+LOGO_PATH = os.path.join(os.path.dirname(__file__), "logo.png")
+PROJECT_DOCUMENT_PATH = os.path.join(os.path.dirname(__file__), "Learn.txt")
+
 with open(PROJECT_DOCUMENT_PATH, "r", encoding="utf-8") as file:
     project_context = file.read()
     
@@ -378,24 +388,24 @@ def extract_cve(technologies):
     return cve_results
 
 
-@bp.route('/get_subdomains', methods=['GET'])
-@jwt_required()
-def get_subdomains():
-    domain = request.args.get('domain')
-    if not domain:
-        return jsonify({"error": "Domain parameter is required"}), 400
+# @bp.route('/get_subdomains', methods=['GET'])
+# @jwt_required()
+# def get_subdomains():
+#     domain = request.args.get('domain')
+#     if not domain:
+#         return jsonify({"error": "Domain parameter is required"}), 400
 
    
-    command = f"gobuster dns -d {domain} -w {WORDLIST_PATH} | head -n 30"
-    output, error = ssh_execute_command(KALI_IP, KALI_USERNAME, KALI_KEY_PATH, command)
+#     command = f"gobuster dns -d {domain} -w {WORDLIST_PATH} | head -n 30"
+#     output, error = ssh_execute_command(KALI_IP, KALI_USERNAME, KALI_KEY_PATH, command)
 
-    if error:
-        return jsonify({"error": error}), 500
+#     if error:
+#         return jsonify({"error": error}), 500
 
-    sanitized_output = sanitize_output(output)
-    subdomain_status = get_subdomain_status(sanitized_output)
+#     sanitized_output = sanitize_output(output)
+#     subdomain_status = get_subdomain_status(sanitized_output)
 
-    return jsonify({"domain": domain, "Sub-domains": subdomain_status})
+#     return jsonify({"domain": domain, "Sub-domains": subdomain_status})
 
 @bp.route('/get_target_info', methods=['GET'])
 @jwt_required()
