@@ -18,16 +18,9 @@ from app.models.scans import add_scan, add_subdomain_count, add_exposed_port_cou
 from app.services.chat_handler import query_text_document
 bp = Blueprint('subdomains', __name__)
 
-KALI_IP = os.environ.get("KALI_IP", "44.207.6.16")
+KALI_IP = os.environ.get("KALI_IP")
 KALI_USERNAME = os.environ.get("KALI_USERNAME", "kali")
-KALI_PEM_CONTENT = os.environ.get("KALI_PEM_KEY")
-KALI_KEY_PATH = "/tmp/kali.pem"
-
-# KALI_IP = "44.207.6.16"
-# KALI_USERNAME = "kali"
-# KALI_KEY_PATH = "D:/Sem 7/FYP-1/kali.pem"
-# KALI_KEY_PATH = "/Users/hassanmuzaffar/Downloads/kali.pem"
-# WORDLIST_PATH = "/usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt"
+KALI_KEY_PATH = os.environ.get("KALI_KEY_PATH", "/tmp/kali.pem")
 NVD_API_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch={}"
 # LOGO_PATH = os.path.join(os.path.dirname(__file__), "logo.png")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
